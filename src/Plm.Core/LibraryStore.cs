@@ -43,6 +43,7 @@ public sealed partial class LibraryStore
             """;
         command.ExecuteNonQuery();
         InitializeSharing(db);
+        InitializeWatchQueue(db);
         using var version = db.CreateCommand(); version.CommandText = "SELECT version FROM schema_version";
         if (Convert.ToInt32(version.ExecuteScalar(), CultureInfo.InvariantCulture) != 1) throw new InvalidOperationException("Unsupported PLM database schema; restore a matching backup.");
     }

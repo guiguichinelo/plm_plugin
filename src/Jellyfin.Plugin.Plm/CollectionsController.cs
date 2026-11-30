@@ -44,7 +44,7 @@ public sealed partial class CollectionsController(LibraryStore store, ICatalogAc
     [HttpGet("watch-later/membership")]
     public IActionResult WatchMembership([FromQuery]string ids,bool groupVersions=false)=>Handle(()=>{var parts=ids.Split(',',StringSplitOptions.RemoveEmptyEntries);if(parts.Length>200||parts.Any(p=>!Guid.TryParse(p,out var id)||id==Guid.Empty))throw new ArgumentException();return groupVersions?GroupSaved(parts.Select(Guid.Parse).ToArray(),true):store.WatchMemberships(Owner,parts.Select(Guid.Parse).Distinct().ToArray());});
     [HttpPut("watch-later/items/{id:guid}")]
-    public IActionResult SetWatch(Guid id,WatchRequest body,bool groupVersions=false)=>Handle(()=>{if(groupVersions)return GroupWatch(id,body.Saved);if(body.Saved&&catalog.Resolve(Owner,id).Status!="catalogued")throw new InvalidSelectionException("Unavailable item.");if(body.Saved)resilience?.Capture(Owner,id);store.SetWatchMembership(Owner,id,body.Saved);return new{saved=body.Saved};});
+    public IActionResult SetWatch(Guid id,WatchRequest body,bool groupVersions=false)=>Handle(()=>{if(body.Saved){QueueOne(id);return new{saved=true};}if(groupVersions)return GroupWatch(id,false);store.SetWatchMembership(Owner,id,body.Saved);return new{saved=body.Saved};});
     [HttpGet("items/{itemId:guid}/memberships")]
     public IActionResult Memberships(Guid itemId,bool groupVersions=false)=>Handle(()=>
     {
@@ -79,6 +79,7 @@ public sealed partial class CollectionsController(LibraryStore store, ICatalogAc
     [HttpPost("collections/{id:guid}/items")]
     public IActionResult Add(Guid id, EditRequest body,bool groupVersions=false) => Handle(() =>
     {
+        var targetList=store.Get(Owner,id).Collection;if(targetList.WatchLater){if(targetList.Revision!=body.Revision)throw new RevisionConflictException();return QueueOne(body.ItemId??Guid.Empty);}
         if(groupVersions)return GroupAdd(id,body);
         var item = body.ItemId ?? Guid.Empty;
         store.Get(Owner, id);
@@ -133,7 +134,7 @@ public sealed class AdminController(LibraryStore store, CatalogResilience? resil
             autoMatchableReferences=rows.Count(r=>r.Identity.Providers.Count>0) };
     }
     [HttpGet("health")]
-    public object Health() => new { plugin = "PLM", version = "0.1.0-beta.12", target = "12.4.0", stage = "beta", mirrorsEnabled = Plugin.Instance?.Configuration.EnableMirrors == true, userInterfaceReady = true };
+    public object Health() => new { plugin = "PLM", version = "0.1.0-beta.13", target = "12.4.0", stage = "beta", mirrorsEnabled = Plugin.Instance?.Configuration.EnableMirrors == true, userInterfaceReady = true };
     [HttpGet("maintenance/preview")]
     public object Preview() => store.PreviewCleanup(DateTimeOffset.UtcNow);
     [HttpPost("maintenance/execute")]

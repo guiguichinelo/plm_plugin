@@ -961,5 +961,25 @@
   "PlmSharingResume": {
     "en": "In progress",
     "pt": "Em andamento"
+  },
+  "PlmQueueSelect": {
+    "en": "Select titles",
+    "pt": "Selecionar títulos"
+  },
+  "PlmQueueSend": {
+    "en": "Add to Watch Later",
+    "pt": "Adicionar a Assistir mais tarde"
+  },
+  "PlmQueueAdded": {
+    "en": "Added",
+    "pt": "Adicionados"
+  },
+  "PlmQueueAgain": {
+    "en": "Watch again",
+    "pt": "Assistir novamente"
+  },
+  "PlmQueueError": {
+    "en": "Could not finish. Pending selections were kept; try again.",
+    "pt": "Não foi possível concluir. As seleções pendentes foram mantidas; tente novamente."
   }
 }

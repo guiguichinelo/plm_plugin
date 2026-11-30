@@ -146,6 +146,8 @@ public sealed class CatalogResilienceStore
         using (var c = Cmd(db, tx, "INSERT INTO resilience_log(owner,reference_id,old_item_id,new_item_id,changed_at) VALUES($owner,$ref,$old,$new,$now)",
             ("$owner", Key(expected.Owner)), ("$ref", Key(expected.ReferenceId)),
             ("$old", Key(expected.CurrentItemId)), ("$new", Key(candidate.ItemId)), ("$now", DateTimeOffset.UtcNow.ToString("O")))) c.ExecuteNonQuery();
+        using(var exists=Cmd(db,tx,"SELECT COUNT(*) FROM sqlite_master WHERE type='table' AND name='watch_intents'"))
+        if(Convert.ToInt32(exists.ExecuteScalar())>0){using var move=Cmd(db,tx,"UPDATE OR IGNORE watch_intents SET item=$new WHERE owner=$owner AND item=$old",("$new",Key(candidate.ItemId)),("$old",Key(expected.CurrentItemId)),("$owner",Key(expected.Owner)));move.ExecuteNonQuery();}
         tx.Commit(); return true;
     }
     public bool IsPendingFavorite(RememberedMedia expected)
