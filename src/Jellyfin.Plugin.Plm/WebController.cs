@@ -29,6 +29,10 @@ public sealed class WebController : ControllerBase
     public IActionResult LibraryNavigation()=>Resource("library-navigation.js","application/javascript");
     [AllowAnonymous][HttpGet("library-rows.js")]
     public IActionResult LibraryRows()=>Resource("library-rows.js","application/javascript");
+    [AllowAnonymous][HttpGet("sharing.js")]
+    public IActionResult Sharing()=>Resource("sharing.js","application/javascript");
+    [AllowAnonymous][HttpGet("sequence.js")]
+    public IActionResult Sequence()=>Resource("sequence.js","application/javascript");
     [AllowAnonymous][HttpGet("library.js")]
     public IActionResult Library()=>Resource("library.js","application/javascript");
     [AllowAnonymous][HttpGet("manage.js")]

@@ -8,6 +8,7 @@ namespace Jellyfin.Plugin.Plm;
 public sealed record MediaCard(Guid ItemId, string Status, string? Name, string? Kind, string[] Genres, bool Played = false, long PositionTicks = 0);
 public interface ICatalogAccess
 {
+    IReadOnlyList<Guid> Episodes(Guid owner, Guid parent)=>[];
     void ValidateScope(Guid owner,Guid? libraryId) { }
     IReadOnlyList<Guid> FavoriteIds(Guid owner)=>[];
     IReadOnlyList<Guid> MatchingIds(Guid owner,IReadOnlyList<Guid> ids,CatalogFilter filter)=>Query(owner,ids,filter,0,Math.Max(1,ids.Count)).Items.Select(m=>m.ItemId).ToArray();
@@ -18,6 +19,7 @@ public interface ICatalogAccess
 }
 public sealed class CatalogAccess(ILibraryManager library, IUserManager users, IUserDataManager data) : ICatalogAccess
 {
+    public IReadOnlyList<Guid> Episodes(Guid owner,Guid parent) { var user=users.GetUserById(owner)??throw new UnauthorizedAccessException();var item=library.GetItemById(parent);if(item is not Folder folder||!folder.IsVisible(user))return [];return library.GetItemIds(new InternalItemsQuery(user){Parent=folder,Recursive=true,IncludeItemTypes=[BaseItemKind.Episode],OrderBy=[(ItemSortBy.ParentIndexNumber,SortOrder.Ascending),(ItemSortBy.IndexNumber,SortOrder.Ascending)],EnableTotalRecordCount=false}); }
     private Folder? Scope(Guid owner,Guid? id)
     {
         if(!id.HasValue)return null;

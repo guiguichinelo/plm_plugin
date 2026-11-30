@@ -41,7 +41,10 @@ public sealed class FixtureCatalog : ICatalogAccess
  public readonly Dictionary<Guid,Guid> Aliases = [];
  public IReadOnlyDictionary<Guid,Guid> Displays(Guid owner,IReadOnlyList<Guid> ids)=>ids.Distinct().Where(id=>!Unavailable.Contains(id)).ToDictionary(id=>id,id=>Aliases.GetValueOrDefault(id,id));
  public void EnsureFavorite(Guid owner, Guid id) => Favorites.Add((owner, id));
- public MediaCard Resolve(Guid owner,Guid id)=>Unavailable.Contains(id)?new(id,"unavailable",null,null,[]):new(id,"catalogued","Example","Movie",["Drama"]);
+ public readonly Dictionary<Guid,MediaCard> Cards=[];
+ public readonly Dictionary<Guid,Guid[]> EpisodeGroups=[];
+ public IReadOnlyList<Guid> Episodes(Guid owner,Guid parent)=>EpisodeGroups.GetValueOrDefault(parent,[]);
+ public MediaCard Resolve(Guid owner,Guid id)=>Cards.TryGetValue(id,out var value)?value:Unavailable.Contains(id)?new(id,"unavailable",null,null,[]):new(id,"catalogued","Example","Movie",["Drama"]);
  public IReadOnlyDictionary<Guid,MediaCard> ResolveMany(Guid owner,IReadOnlyList<Guid> ids)=>ids.Where(id=>!Unavailable.Contains(id)).ToDictionary(id=>id,id=>Resolve(owner,id));
  public CatalogPage Query(Guid owner,IReadOnlyList<Guid> ids,CatalogFilter filter,int start,int limit){ValidateScope(owner,filter.LibraryId);var result=ids.Where(id=>!Unavailable.Contains(id)&&(!filter.LibraryId.HasValue||Scopes[filter.LibraryId.Value].Contains(id))).Select(id=>Resolve(owner,id)).Where(m=>filter.Genres.Length==0||filter.Genres.Any(g=>m.Genres.Contains(g))).ToArray();return new(result.Length,result.Skip(start).Take(limit).ToArray());}
 }

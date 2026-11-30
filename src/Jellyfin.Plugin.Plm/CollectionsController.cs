@@ -57,6 +57,11 @@ public sealed partial class CollectionsController(LibraryStore store, ICatalogAc
     {
         if(startIndex<0||limit is <1 or >200)throw new ArgumentException();var filter=CatalogFilter.Parse(genres,genre,progress,types,search,sort,descending,year,favorite,libraryId);catalog.ValidateScope(Owner,libraryId);
         if(groupVersions)return GroupedPage(id,trash,startIndex,limit,filter);
+        if(filter.Sort=="custom"&&(filter.RequiresCatalog||filter.Descending)){
+            var customCollection=store.Page(Owner,id,0,1,trash).Collection;var all=store.SelectionIds(Owner,id,trash);var matching=filter.RequiresCatalog?catalog.MatchingIds(Owner,all,filter).ToHashSet():all.ToHashSet();
+            IEnumerable<Guid> ordered=all.Where(matching.Contains);if(filter.Descending)ordered=ordered.Reverse();var customIds=ordered.Skip(startIndex).Take(limit).ToArray();var media=catalog.ResolveMany(Owner,customIds);var details=store.SelectionDetails(Owner,id,customIds);
+            return new{Collection=customCollection,TotalRecordCount=matching.Count,StartIndex=startIndex,Items=customIds.Where(details.ContainsKey).Select(item=>new{ItemId=item,details[item].Position,details[item].AddedAt,details[item].DeletedAt,Media=media.GetValueOrDefault(item)??new MediaCard(item,"unavailable",null,null,[])}).ToArray()};
+        }
         if(!filter.RequiresCatalog){
             var page=store.Page(Owner,id,startIndex,limit,trash);
             var media=catalog.ResolveMany(Owner,page.Items.Select(e=>e.ItemId).ToArray());
@@ -128,7 +133,7 @@ public sealed class AdminController(LibraryStore store, CatalogResilience? resil
             autoMatchableReferences=rows.Count(r=>r.Identity.Providers.Count>0) };
     }
     [HttpGet("health")]
-    public object Health() => new { plugin = "PLM", version = "0.1.0-beta.11", target = "12.4.0", stage = "beta", mirrorsEnabled = Plugin.Instance?.Configuration.EnableMirrors == true, userInterfaceReady = true };
+    public object Health() => new { plugin = "PLM", version = "0.1.0-beta.12", target = "12.4.0", stage = "beta", mirrorsEnabled = Plugin.Instance?.Configuration.EnableMirrors == true, userInterfaceReady = true };
     [HttpGet("maintenance/preview")]
     public object Preview() => store.PreviewCleanup(DateTimeOffset.UtcNow);
     [HttpPost("maintenance/execute")]

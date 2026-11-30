@@ -17,7 +17,7 @@ public sealed partial class CollectionsController
         } else {
             IEnumerable<IGrouping<Guid,Selection>> view=groups;
             if(filter.RequiresCatalog){var matching=catalog.Query(Owner,groups.Select(g=>g.Key).ToArray(),filter,0,Math.Max(1,groups.Length)).Items.Select(m=>m.ItemId).ToHashSet();view=view.Where(g=>matching.Contains(g.Key));}
-            var filtered=view.ToArray();count=filtered.Length;selected=filtered.Skip(start).Take(limit).ToArray();cards=catalog.ResolveMany(Owner,selected.Select(g=>g.Key).ToArray());
+            if(filter.Descending)view=view.Reverse();var filtered=view.ToArray();count=filtered.Length;selected=filtered.Skip(start).Take(limit).ToArray();cards=catalog.ResolveMany(Owner,selected.Select(g=>g.Key).ToArray());
         }
         var remembered=selected.Any(g=>!cards.ContainsKey(g.Key))?memory?.References(Owner).ToDictionary(x=>x.CurrentItemId):null;
         return new{list.Collection,TotalRecordCount=count,StartIndex=start,Items=selected.Select(g=>new{ItemId=g.First().ItemId,DisplayItemId=g.Key,SelectionIds=g.Select(x=>x.ItemId).ToArray(),Position=g.Min(x=>x.Position),AddedAt=g.Min(x=>x.AddedAt),DeletedAt=g.First().DeletedAt,Media=cards.GetValueOrDefault(g.Key)??new MediaCard(g.Key,"unavailable",remembered?.GetValueOrDefault(g.First().ItemId)?.Identity.Name,null,[])})};

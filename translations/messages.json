@@ -765,5 +765,201 @@
   "PlmRetry": {
     "en": "Try again",
     "pt": "Tentar novamente"
+  },
+  "PlmSequenceAdd": {
+    "en": "Add titles",
+    "pt": "Adicionar títulos"
+  },
+  "PlmSequenceOrganize": {
+    "en": "Organize sequence",
+    "pt": "Organizar sequência"
+  },
+  "PlmSequencePlayAll": {
+    "en": "Play all",
+    "pt": "Reproduzir tudo"
+  },
+  "PlmSequenceContinue": {
+    "en": "Continue list",
+    "pt": "Continuar lista"
+  },
+  "PlmSequenceNothingPending": {
+    "en": "No pending playable titles.",
+    "pt": "Não há títulos pendentes disponíveis para reproduzir."
+  },
+  "PlmSequenceError": {
+    "en": "Could not complete this action. Refresh and try again.",
+    "pt": "Não foi possível concluir. Atualize e tente novamente."
+  },
+  "PlmSequenceAdded": {
+    "en": "Titles added.",
+    "pt": "Títulos adicionados."
+  },
+  "PlmSequenceAlreadyAdded": {
+    "en": "Already in this list",
+    "pt": "Já está nesta lista"
+  },
+  "PlmSequenceLoading": {
+    "en": "Loading...",
+    "pt": "Carregando..."
+  },
+  "PlmSequenceNoResults": {
+    "en": "No results.",
+    "pt": "Nenhum resultado."
+  },
+  "PlmSequencePosition": {
+    "en": "Position in the sequence",
+    "pt": "Posição na sequência"
+  },
+  "PlmSequenceUp": {
+    "en": "Move up",
+    "pt": "Mover para cima"
+  },
+  "PlmSequenceDown": {
+    "en": "Move down",
+    "pt": "Mover para baixo"
+  },
+  "PlmSequenceUnavailable": {
+    "en": "Unavailable title",
+    "pt": "Título indisponível"
+  },
+  "PlmSequenceEmptyHint": {
+    "en": "Add titles here to build your sequence.",
+    "pt": "Adicione títulos aqui para montar sua sequência."
+  },
+  "PlmSequenceType": {
+    "en": "Type",
+    "pt": "Tipo"
+  },
+  "PlmSequenceTypeMovie": {
+    "en": "Movie",
+    "pt": "Filme"
+  },
+  "PlmSequenceTypeSeries": {
+    "en": "Series",
+    "pt": "Série"
+  },
+  "PlmSequenceTypeSeason": {
+    "en": "Season",
+    "pt": "Temporada"
+  },
+  "PlmSequenceTypeEpisode": {
+    "en": "Episode",
+    "pt": "Episódio"
+  },
+  "PlmSequenceTypeVideo": {
+    "en": "Video",
+    "pt": "Vídeo"
+  },
+  "PlmSequenceTypeMusicVideo": {
+    "en": "Music video",
+    "pt": "Videoclipe"
+  },
+  "PlmSequenceTypeAudio": {
+    "en": "Audio",
+    "pt": "Áudio"
+  },
+  "PlmSequenceTypeMusicAlbum": {
+    "en": "Music album",
+    "pt": "Álbum"
+  },
+  "PlmSequenceTypeAudioBook": {
+    "en": "Audiobook",
+    "pt": "Audiolivro"
+  },
+  "PlmSequenceTypeBook": {
+    "en": "Book",
+    "pt": "Livro"
+  },
+  "PlmSequenceTypePhoto": {
+    "en": "Photo",
+    "pt": "Foto"
+  },
+  "PlmSequenceTypePhotoAlbum": {
+    "en": "Photo album",
+    "pt": "Álbum de fotos"
+  },
+  "PlmSequenceAutoplayDisabled": {
+    "en": "Automatic playback is disabled in your playback preferences.",
+    "pt": "A reprodução automática está desativada nas suas preferências de reprodução."
+  },
+  "PlmSharingExplore": {
+    "en": "Explore lists",
+    "pt": "Explorar listas"
+  },
+  "PlmSharingVisibility": {
+    "en": "Sharing",
+    "pt": "Compartilhar"
+  },
+  "PlmSharingPublic": {
+    "en": "Publish list",
+    "pt": "Publicar lista"
+  },
+  "PlmSharingPrivate": {
+    "en": "Make private",
+    "pt": "Tornar privada"
+  },
+  "PlmSharingPublished": {
+    "en": "Published for signed-in users.",
+    "pt": "Publicada para usuários autenticados."
+  },
+  "PlmSharingPrivateState": {
+    "en": "Private list.",
+    "pt": "Lista privada."
+  },
+  "PlmSharingPublishHint": {
+    "en": "Publishing shares the name, artwork and list with signed-in users. Only you can edit.",
+    "pt": "Ao publicar, nome, imagem e lista ficam visíveis aos usuários autenticados. Somente você pode editar."
+  },
+  "PlmSharingCopy": {
+    "en": "Copy link",
+    "pt": "Copiar link"
+  },
+  "PlmSharingCopied": {
+    "en": "Link copied.",
+    "pt": "Link copiado."
+  },
+  "PlmSharingFollowing": {
+    "en": "Followed lists",
+    "pt": "Listas seguidas"
+  },
+  "PlmSharingUnavailable": {
+    "en": "List unavailable",
+    "pt": "Lista indisponível"
+  },
+  "PlmSharingFollow": {
+    "en": "Add to Favorites",
+    "pt": "Adicionar aos Favoritos"
+  },
+  "PlmSharingUnfollow": {
+    "en": "Stop following",
+    "pt": "Deixar de seguir"
+  },
+  "PlmSharingEmpty": {
+    "en": "No accessible titles or lists found.",
+    "pt": "Nenhum título ou lista acessível encontrado."
+  },
+  "PlmSharingError": {
+    "en": "Could not complete this action. Refresh and try again.",
+    "pt": "Não foi possível concluir. Atualize e tente novamente."
+  },
+  "PlmSharingPlay": {
+    "en": "Play all",
+    "pt": "Reproduzir tudo"
+  },
+  "PlmSharingContinue": {
+    "en": "Continue list",
+    "pt": "Continuar lista"
+  },
+  "PlmSharingAll": {
+    "en": "All",
+    "pt": "Todos"
+  },
+  "PlmSharingPending": {
+    "en": "Unplayed",
+    "pt": "Não assistidos"
+  },
+  "PlmSharingResume": {
+    "en": "In progress",
+    "pt": "Em andamento"
   }
 }

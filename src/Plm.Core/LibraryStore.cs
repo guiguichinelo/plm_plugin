@@ -4,7 +4,7 @@ using System.Globalization;
 namespace Plm.Core;
 
 /// <summary>Owner-scoped persistence. No operation accepts a media filesystem path.</summary>
-public sealed class LibraryStore
+public sealed partial class LibraryStore
 {
     private readonly string _connectionString;
     public LibraryStore(string databasePath)
@@ -42,6 +42,7 @@ public sealed class LibraryStore
             CREATE TABLE IF NOT EXISTS list_artwork(owner TEXT NOT NULL,list_key TEXT NOT NULL,jpeg BLOB NOT NULL,version TEXT NOT NULL,PRIMARY KEY(owner,list_key));
             """;
         command.ExecuteNonQuery();
+        InitializeSharing(db);
         using var version = db.CreateCommand(); version.CommandText = "SELECT version FROM schema_version";
         if (Convert.ToInt32(version.ExecuteScalar(), CultureInfo.InvariantCulture) != 1) throw new InvalidOperationException("Unsupported PLM database schema; restore a matching backup.");
     }
@@ -91,6 +92,12 @@ public sealed class LibraryStore
         using var db = Open(); using var tx = db.BeginTransaction(); Require(db, tx, owner, collectionId); Key(itemId); Touch(db, tx, owner, collectionId, revision);
         using var c = Command(db, tx, "INSERT INTO selections(collection_id,item_id,position,added_at) VALUES($id,$item,COALESCE((SELECT MAX(position)+1 FROM selections WHERE collection_id=$id),0),$now) ON CONFLICT(collection_id,item_id) DO UPDATE SET deleted_at=NULL", ("$id", Key(collectionId)), ("$item", Key(itemId)), ("$now", Time(DateTimeOffset.UtcNow))); c.ExecuteNonQuery(); tx.Commit();
     }
+    public void AddMany(Guid owner,Guid id,IReadOnlyList<Guid> items,long revision)
+    {
+        if(items.Count>100||items.Any(i=>i==Guid.Empty)||items.Distinct().Count()!=items.Count)throw new ArgumentException();
+        using var db=Open();using var tx=db.BeginTransaction();Require(db,tx,owner,id);Touch(db,tx,owner,id,revision);
+        foreach(var item in items){using var c=Command(db,tx,"INSERT INTO selections(collection_id,item_id,position,added_at) VALUES($id,$item,COALESCE((SELECT MAX(position)+1 FROM selections WHERE collection_id=$id),0),$now) ON CONFLICT(collection_id,item_id) DO UPDATE SET deleted_at=NULL,position=CASE WHEN selections.deleted_at IS NULL THEN selections.position ELSE excluded.position END",("$id",Key(id)),("$item",Key(item)),("$now",Time(DateTimeOffset.UtcNow)));c.ExecuteNonQuery();}tx.Commit();
+    }
     public void Remove(Guid owner, Guid collectionId, Guid itemId, long revision)
     {
         using var db = Open(); using var tx = db.BeginTransaction(); Require(db, tx, owner, collectionId); Touch(db, tx, owner, collectionId, revision);
@@ -113,6 +120,7 @@ public sealed class LibraryStore
     {
         using var db = Open(); using var tx = db.BeginTransaction(); var item = Require(db, tx, owner, id, true);
         if (deleted && item.WatchLater) throw new ArgumentException("The default watch-later collection cannot be deleted.");
+        if(deleted){using var sharing=Command(db,tx,"DELETE FROM collection_publication WHERE collection_id=$id",("$id",Key(id)));sharing.ExecuteNonQuery();}
         Touch(db, tx, owner, id, revision); using var c = Command(db, tx, "UPDATE collections SET deleted_at=$time WHERE id=$id", ("$time", deleted ? Time(DateTimeOffset.UtcNow) : null), ("$id", Key(id))); c.ExecuteNonQuery(); tx.Commit();
     }
     public void Reorder(Guid owner, Guid id, IReadOnlyList<Guid> order, long revision)
@@ -199,13 +207,14 @@ public sealed class LibraryStore
         using var db = Open(); using var tx = db.BeginTransaction(); using var q = Command(db, tx, "SELECT since FROM missing_owners WHERE owner=$owner", ("$owner", Key(owner))); var since = q.ExecuteScalar() as string;
         if (since is null || DateTimeOffset.Parse(since, CultureInfo.InvariantCulture) > now.AddDays(-30)) return;
         using (var c = Command(db, tx, "DELETE FROM collections WHERE owner=$owner AND NOT EXISTS(SELECT 1 FROM mirrors WHERE collection_id=collections.id)", ("$owner", Key(owner)))) c.ExecuteNonQuery();
+        using (var follows=Command(db,tx,"DELETE FROM collection_follows WHERE follower=$owner",("$owner",Key(owner)))) follows.ExecuteNonQuery();
         using (var c = Command(db, tx, "DELETE FROM preferences WHERE owner=$owner", ("$owner", Key(owner)))) c.ExecuteNonQuery();
         using (var c = Command(db, tx, "DELETE FROM list_artwork WHERE owner=$owner", ("$owner", Key(owner)))) c.ExecuteNonQuery();
         using (var c = Command(db, tx, "DELETE FROM missing_owners WHERE owner=$owner AND NOT EXISTS(SELECT 1 FROM collections WHERE owner=$owner)", ("$owner", Key(owner)))) c.ExecuteNonQuery();tx.Commit();
     }
     public IReadOnlyList<Guid> Owners()
     {
-        using var db=Open();using var c=Command(db,null,"SELECT owner FROM collections UNION SELECT owner FROM preferences UNION SELECT owner FROM missing_owners UNION SELECT owner FROM list_artwork");using var r=c.ExecuteReader();var result=new List<Guid>();while(r.Read())result.Add(Guid.Parse(r.GetString(0)));return result;
+        using var db=Open();using var c=Command(db,null,"SELECT owner FROM collections UNION SELECT owner FROM preferences UNION SELECT owner FROM missing_owners UNION SELECT owner FROM list_artwork UNION SELECT follower FROM collection_follows");using var r=c.ExecuteReader();var result=new List<Guid>();while(r.Read())result.Add(Guid.Parse(r.GetString(0)));return result;
     }
     public void CompleteJob(Guid id, long revision)
     { using var db = Open(); using var c = Command(db, null, "DELETE FROM jobs WHERE collection_id=$id AND EXISTS(SELECT 1 FROM collections WHERE id=$id AND revision=$revision)", ("$id", Key(id)), ("$revision", revision)); c.ExecuteNonQuery(); }
