@@ -13,7 +13,7 @@ with sync_playwright() as p:
   };const host=document.createElement('div');document.body.append(host);PLM.sequence.mountSelection(host,()=> 'source',false);
   const badge=PLM.card({Id:'watched',Name:'Watched',Type:'Movie',UserData:{Played:true}});document.body.append(badge);
   }""")
-  assert page.locator('.plm-watched-badge').count()==1
+  assert page.locator('.cardIndicators > .playedIndicator .indicatorIcon.check').count()==1
   assert page.locator('.plm-card[data-id=watched] .cardImageContainer').count()==1
   page.get_by_role('button',name='Selecionar t\u00edtulos',exact=True).last.click();dialog=page.locator('.plm-sequence-dialog');dialog.locator('input[type=checkbox]').nth(1).check();dialog.locator('input[type=checkbox]').nth(0).check()
   dialog.get_by_role('button',name='Adicionar a Assistir mais tarde',exact=True).click();page.wait_for_function('queueCalls.length===1');assert page.evaluate("queueCalls[0].itemIds.join(',')==='first,second'")
