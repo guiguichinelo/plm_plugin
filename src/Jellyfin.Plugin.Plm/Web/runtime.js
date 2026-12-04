@@ -1,6 +1,6 @@
 (() => {
  'use strict';if(window.PLM)return;
- const version='beta16',routes={library:'#/userpluginsettings.html?pageUrl=%2FPLM%2Fweb%2Fcollections.html',manage:'#/userpluginsettings.html?pageUrl=%2FPLM%2Fweb%2Fmanage.html'};
+ const version='beta17',routes={library:'#/userpluginsettings.html?pageUrl=%2FPLM%2Fweb%2Fcollections.html',manage:'#/userpluginsettings.html?pageUrl=%2FPLM%2Fweb%2Fmanage.html'};
  const t=(...args)=>window.PLM.t(...args);
  let cacheOwner='',cache=new Map();
  const owner=()=>window.ApiClient?.getCurrentUserId()||'';
@@ -75,7 +75,7 @@
 
   return c;
  }
- function drawProgress(art,fraction){art.querySelectorAll('.innerCardFooter').forEach(e=>e.remove());if(!(fraction>0&&fraction<1))return;const footer=el('div','innerCardFooter'),bar=el('div','itemProgressBar'),fill=el('div','itemProgressBarForeground');bar.setAttribute('role','progressbar');bar.setAttribute('aria-valuemin','0');bar.setAttribute('aria-valuemax','100');bar.setAttribute('aria-valuenow',String(Math.round(fraction*100)));bar.setAttribute('aria-label',t('PlmPlaybackprogress'));fill.style.width=(Math.min(1,Math.max(0,fraction))*100)+'%';bar.append(fill);footer.append(bar);art.append(footer);}
+ function drawProgress(art,fraction){art.querySelectorAll('.innerCardFooter').forEach(e=>e.remove());if(!(fraction>0&&fraction<1))return;const footer=el('div','innerCardFooter fullInnerCardFooter'),bar=el('div','itemProgressBar'),fill=el('div','itemProgressBarForeground');bar.setAttribute('role','progressbar');bar.setAttribute('aria-valuemin','0');bar.setAttribute('aria-valuemax','100');bar.setAttribute('aria-valuenow',String(Math.round(fraction*100)));bar.setAttribute('aria-label',t('PlmPlaybackprogress'));fill.style.width=(Math.min(1,Math.max(0,fraction))*100)+'%';bar.append(fill);footer.append(bar);art.append(footer);}
  function empty(host,heading,text,action){const e=el('div','plm-empty');e.append(icon('bookmark_border'),el('h3','',heading),el('p','plm-muted',text));if(action)e.append(action);host.append(e);}
  async function inputDialog(heading,value=''){
   return new Promise(resolve=>{styles();const d=el('dialog','plm-ui plm-dialog');const form=el('form');form.method='dialog';const h=el('h2','',heading),input=el('input','plm-input');input.value=value;input.maxLength=120;input.required=true;input.setAttribute('aria-label',heading);const footer=el('div','plm-dialog-footer'),cancel=button(t("ButtonCancel"),()=>d.close());const submit=el('button','plm-button plm-primary',t("Save"));submit.type='submit';footer.append(cancel,submit);form.append(h,input,footer);form.onsubmit=e=>{e.preventDefault();if(input.value.trim()){resolve(input.value.trim());d.close();}};d.onclose=()=>{resolve(null);d.remove();};d.append(form);document.body.append(d);d.showModal();input.focus();input.select();});
