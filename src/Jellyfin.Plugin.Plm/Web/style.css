@@ -112,3 +112,6 @@ a[data-plm-library-active="true"]{color:var(--jf-palette-primary-main,rgb(var(--
 button.plm-native-react-heart svg[data-testid="FavoriteIcon"],button.plm-native-react-heart svg[data-testid="FavoriteBorderIcon"]{color:inherit!important}
 
 .plm-progress-summary{font-size:.77rem;display:flex;flex-wrap:wrap;gap:.35em;align-items:center;color:inherit}.plm-progress-summary button{font-size:inherit;padding:.2em .3em}.plm-progress-detail-bar{position:relative;height:.4rem;margin:.6rem 0}.plm-progress-episode{padding:.7rem 0;border-bottom:1px solid var(--plm-line)}
+
+/* Progress geometry must not depend on a previously visited legacy page. */
+.plm-ui .innerCardFooter{position:absolute;inset-inline:0;bottom:0;overflow:hidden}.plm-ui .itemProgressBar{position:relative;height:.28em;max-height:.28em;background:rgba(128,128,128,.25)}.plm-ui .itemProgressBarForeground{position:absolute;top:0;bottom:0;inset-inline-start:0;background:var(--jf-palette-primary-main,var(--plm-accent))}
