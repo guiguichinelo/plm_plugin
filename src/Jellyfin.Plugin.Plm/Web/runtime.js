@@ -1,6 +1,6 @@
 (() => {
  'use strict';if(window.PLM)return;
- const version='beta14',routes={library:'#/userpluginsettings.html?pageUrl=%2FPLM%2Fweb%2Fcollections.html',manage:'#/userpluginsettings.html?pageUrl=%2FPLM%2Fweb%2Fmanage.html'};
+ const version='beta15',routes={library:'#/userpluginsettings.html?pageUrl=%2FPLM%2Fweb%2Fcollections.html',manage:'#/userpluginsettings.html?pageUrl=%2FPLM%2Fweb%2Fmanage.html'};
  const t=(...args)=>window.PLM.t(...args);
  let cacheOwner='',cache=new Map();
  const owner=()=>window.ApiClient?.getCurrentUserId()||'';
@@ -43,9 +43,16 @@
   paintFavorite(media.Id,value);
   changed();
  }
+ function nativeHeart(target){
+  const button=target?.closest?.('button');if(!button||button.closest('.plm-ui'))return null;
+  const legacy=button.matches('button[is="emby-ratingbutton"][data-id]'),react=button.matches('.cardOverlayButton.itemAction[data-action="none"]')&&button.querySelector('svg[data-testid="FavoriteIcon"],svg[data-testid="FavoriteBorderIcon"]');
+  if(!legacy&&!react)return null;const card=button.closest('.card[data-id]'),id=button.dataset.id||card?.dataset.id;if(!id)return null;
+  return {button,id,type:button.dataset.itemtype||button.dataset.plmKind||card?.dataset.type};
+ }
+ function nativeHearts(){return [...document.querySelectorAll('button[is="emby-ratingbutton"][data-id],.card[data-id] button.cardOverlayButton.itemAction[data-action="none"]')].filter(b=>nativeHeart(b));}
  function paintFavorite(id,value){
   const key=v=>String(v).replaceAll('-','').toLowerCase();
-  for(const b of document.querySelectorAll('button[is="emby-ratingbutton"][data-id],.plm-card .plm-heart')){
+  for(const b of [...nativeHearts(),...document.querySelectorAll('.plm-card .plm-heart')]){
    if(key(b.dataset.id||b.closest('[data-id]')?.dataset.id)!==key(id))continue;
    b.setAttribute('data-isfavorite',String(value));
    b.classList.toggle('ratingbutton-withrating',value);b.classList.toggle('plm-liked',value);
@@ -87,5 +94,5 @@
  }
 
  const operationId=()=>'10000000-1000-4000-8000-100000000000'.replace(/[018]/g,c=>(Number(c)^crypto.getRandomValues(new Uint8Array(1))[0]&15>>Number(c)/4).toString(16));
- window.PLM={operationId,version,routes,owner,api,normalize,call,el,button,icon,name,changed,styles,item,map,image,detail,title,subtitle,favorite,container,card,empty,inputDialog,picker,entries,watchCandidates};
+ window.PLM={nativeHeart,nativeHearts,operationId,version,routes,owner,api,normalize,call,el,button,icon,name,changed,styles,item,map,image,detail,title,subtitle,favorite,container,card,empty,inputDialog,picker,entries,watchCandidates};
 })();

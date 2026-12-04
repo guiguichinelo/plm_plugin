@@ -45,8 +45,8 @@
  'use strict';const P=window.PLM;if(!P)return;
  let owner='',generation=0,timer=null;const cache=new Map();
  const key=id=>String(id||'').replaceAll('-','').toLowerCase();
- const buttons=()=>[...document.querySelectorAll('button[is="emby-ratingbutton"][data-id],.plm-card .plm-heart')];
- function paint(b,saved){const native=b.dataset.isfavorite==='true'||(!b.hasAttribute('data-isfavorite')&&b.classList.contains('plm-liked'));b.classList.toggle('plm-saved-heart',native||saved);b.setAttribute('aria-pressed',String(native||saved));}
+ const buttons=()=>[...P.nativeHearts(),...document.querySelectorAll('.plm-card .plm-heart')];
+ function paint(b,saved){if(b.querySelector('svg[data-testid="FavoriteIcon"],svg[data-testid="FavoriteBorderIcon"]'))b.classList.add('plm-native-react-heart');const native=b.dataset.isfavorite==='true'||(!b.hasAttribute('data-isfavorite')&&(b.classList.contains('plm-liked')||!!b.querySelector('svg.MuiSvgIcon-colorError')));b.classList.toggle('plm-saved-heart',native||saved);b.setAttribute('aria-pressed',String(native||saved));}
  async function refresh(){timer=null;const actor=P.owner();if(!actor)return;
   if(owner!==actor){owner=actor;generation++;cache.clear();for(const b of buttons()){b.classList.remove('plm-saved-heart');b.removeAttribute('aria-pressed');}}
   const token=generation,current=buttons().filter(b=>b.getClientRects().length),pending=new Set();

@@ -25,6 +25,7 @@ jobs:
       - run: python tests/web_watch_queue.py
       - run: python tests/web_sequence.py
       - run: python tests/web_sharing.py
+      - run: python tests/web_react_hearts.py
       - run: python tests/web_memberships.py
       - run: python tests/web_unavailable.py
       - run: python tests/web_native_refresh.py
