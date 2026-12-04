@@ -1,6 +1,6 @@
 (() => {
  'use strict';if(window.PLM)return;
- const version='beta15',routes={library:'#/userpluginsettings.html?pageUrl=%2FPLM%2Fweb%2Fcollections.html',manage:'#/userpluginsettings.html?pageUrl=%2FPLM%2Fweb%2Fmanage.html'};
+ const version='beta16',routes={library:'#/userpluginsettings.html?pageUrl=%2FPLM%2Fweb%2Fcollections.html',manage:'#/userpluginsettings.html?pageUrl=%2FPLM%2Fweb%2Fmanage.html'};
  const t=(...args)=>window.PLM.t(...args);
  let cacheOwner='',cache=new Map();
  const owner=()=>window.ApiClient?.getCurrentUserId()||'';
@@ -70,9 +70,12 @@
   const heart=button(' ',async e=>{e.stopPropagation();heart.disabled=true;try{await favorite(media,!media.UserData?.IsFavorite);heart.setAttribute('aria-pressed',String(!!media.UserData?.IsFavorite));heart.classList.toggle('plm-liked',!!media.UserData?.IsFavorite);}finally{heart.disabled=false;}},'plm-icon-button plm-heart'+(media.UserData?.IsFavorite?' plm-liked':''));heart.title=t('PlmLikeAction');heart.setAttribute('aria-label',t("PlmLike")+title(media));heart.setAttribute('aria-pressed',String(!!media.UserData?.IsFavorite));heart.replaceChildren(icon('favorite'));actions.append(heart);
   const save=button(' ',e=>{e.stopPropagation();picker(media);},'plm-icon-button plm-save-button');save.title=t("PlmSavetolists");save.setAttribute('aria-label',t("PlmSave")+title(media)+t("Plmtolists"));save.replaceChildren(icon('playlist_add'));if(canList(media))actions.append(save);if(watchLater){const again=button(' ',async()=>{again.disabled=true;try{const queue=await call('watch-later','POST');await call('watch-later/enqueue','POST',{revision:queue.revision,itemIds:[media.Id],operationId:operationId()});changed();}finally{again.disabled=false;}},'plm-icon-button');again.append(icon('replay'));again.title=t('PlmQueueAgain');again.setAttribute('aria-label',t('PlmQueueAgain'));actions.append(again);}art.append(actions);c.append(art);
   const text=el('a','plm-card-title',title(media));text.href=routeFor(media);c.append(text,el('p','plm-card-subtitle',subtitle(media)));
-  const data=media.UserData||{};if(data.Played){const badge=el("div","plm-watched-badge playedIndicator indicator"),glyph=icon("check");glyph.classList.add("indicatorIcon","check");glyph.textContent="";badge.append(glyph);badge.title=t("PlmPlayed");badge.setAttribute("aria-label",t("PlmPlayed"));const indicators=el("div","cardIndicators");indicators.append(badge);art.append(indicators);}if(data.PlaybackPositionTicks>0&&media.RunTimeTicks>0&&!data.Played){const progress=el('progress','plm-progress');progress.max=media.RunTimeTicks;progress.value=data.PlaybackPositionTicks;progress.setAttribute('aria-label',t("PlmPlaybackprogress"));const footer=el("div","innerCardFooter"),bar=el("div","itemProgressBar");bar.append(progress);footer.append(bar);art.append(footer);}
+  const data=media.UserData||{};if(data.Played){const badge=el("div","plm-watched-badge playedIndicator indicator"),glyph=icon("check");glyph.classList.add("indicatorIcon","check");glyph.textContent="";badge.append(glyph);badge.title=t("PlmPlayed");badge.setAttribute("aria-label",t("PlmPlayed"));const indicators=el("div","cardIndicators");indicators.append(badge);art.append(indicators);}if(data.PlaybackPositionTicks>0&&media.RunTimeTicks>0&&!data.Played)drawProgress(art,data.PlaybackPositionTicks/media.RunTimeTicks);
+  c.dataset.plmProgressItem=media.Id;
+
   return c;
  }
+ function drawProgress(art,fraction){art.querySelectorAll('.innerCardFooter').forEach(e=>e.remove());if(!(fraction>0&&fraction<1))return;const footer=el('div','innerCardFooter'),bar=el('div','itemProgressBar'),fill=el('div','itemProgressBarForeground');bar.setAttribute('role','progressbar');bar.setAttribute('aria-valuemin','0');bar.setAttribute('aria-valuemax','100');bar.setAttribute('aria-valuenow',String(Math.round(fraction*100)));bar.setAttribute('aria-label',t('PlmPlaybackprogress'));fill.style.width=(Math.min(1,Math.max(0,fraction))*100)+'%';bar.append(fill);footer.append(bar);art.append(footer);}
  function empty(host,heading,text,action){const e=el('div','plm-empty');e.append(icon('bookmark_border'),el('h3','',heading),el('p','plm-muted',text));if(action)e.append(action);host.append(e);}
  async function inputDialog(heading,value=''){
   return new Promise(resolve=>{styles();const d=el('dialog','plm-ui plm-dialog');const form=el('form');form.method='dialog';const h=el('h2','',heading),input=el('input','plm-input');input.value=value;input.maxLength=120;input.required=true;input.setAttribute('aria-label',heading);const footer=el('div','plm-dialog-footer'),cancel=button(t("ButtonCancel"),()=>d.close());const submit=el('button','plm-button plm-primary',t("Save"));submit.type='submit';footer.append(cancel,submit);form.append(h,input,footer);form.onsubmit=e=>{e.preventDefault();if(input.value.trim()){resolve(input.value.trim());d.close();}};d.onclose=()=>{resolve(null);d.remove();};d.append(form);document.body.append(d);d.showModal();input.focus();input.select();});
@@ -94,5 +97,5 @@
  }
 
  const operationId=()=>'10000000-1000-4000-8000-100000000000'.replace(/[018]/g,c=>(Number(c)^crypto.getRandomValues(new Uint8Array(1))[0]&15>>Number(c)/4).toString(16));
- window.PLM={nativeHeart,nativeHearts,operationId,version,routes,owner,api,normalize,call,el,button,icon,name,changed,styles,item,map,image,detail,title,subtitle,favorite,container,card,empty,inputDialog,picker,entries,watchCandidates};
+ window.PLM={drawProgress,nativeHeart,nativeHearts,operationId,version,routes,owner,api,normalize,call,el,button,icon,name,changed,styles,item,map,image,detail,title,subtitle,favorite,container,card,empty,inputDialog,picker,entries,watchCandidates};
 })();

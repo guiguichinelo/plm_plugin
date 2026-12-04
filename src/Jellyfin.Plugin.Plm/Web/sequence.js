@@ -45,5 +45,5 @@
    await load();
   },'emby-button button-flat');host.append(button);
  }
- P.sequence={mount,refresh,mountSelection,playShared:(id,mode)=>play(id,mode,null,true)};
+ P.sequence={resume:async ep=>{const player=await manager();await player.play({ids:[ep.itemId],serverId:P.api().serverId(),startPositionTicks:ep.positionTicks,fullscreen:true});},mount,refresh,mountSelection,playShared:(id,mode)=>play(id,mode,null,true)};
 })();

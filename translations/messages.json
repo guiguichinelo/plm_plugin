@@ -981,5 +981,29 @@
   "PlmQueueError": {
     "en": "Could not finish. Pending selections were kept; try again.",
     "pt": "Não foi possível concluir. As seleções pendentes foram mantidas; tente novamente."
+  },
+  "PlmProgressCount": {
+    "en": "{0}/{1} watched",
+    "pt": "{0}/{1} assistidos"
+  },
+  "PlmProgressActive": {
+    "en": "{0} in progress",
+    "pt": "{0} em andamento"
+  },
+  "PlmProgressEpisodes": {
+    "en": "Episodes in progress",
+    "pt": "Episódios em andamento"
+  },
+  "PlmProgressResume": {
+    "en": "Resume",
+    "pt": "Retomar"
+  },
+  "PlmProgressDetails": {
+    "en": "View seasons",
+    "pt": "Ver temporadas"
+  },
+  "PlmProgressRewatch": {
+    "en": "Rewatching",
+    "pt": "Reassistindo"
   }
 }
